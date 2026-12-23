@@ -10,7 +10,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: "10.0.x" }
       # The end-to-end test starts the AppHost, which serves HTTPS with the dev certificate.
-      - run: dotnet dev-certs https --trust
+      - run: SSL_CERT_DIR=/home/runner/.aspnet/dev-certs/trust:/usr/lib/ssl/certs dotnet dev-certs https --trust
       - run: dotnet test
         env:
           SSL_CERT_DIR: /home/runner/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
