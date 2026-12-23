@@ -1,0 +1,47 @@
+# Section 14: build, test and publish an image for every service on every push.
+name: ci
+on: push
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      # The end-to-end test starts the AppHost, which serves HTTPS with the dev certificate.
+      - run: dotnet dev-certs https --trust
+      - run: dotnet test
+        env:
+          SSL_CERT_DIR: /home/runner/.aspnet/dev-certs/trust:/usr/lib/ssl/certs
+          Parameters__pg-password: ci-postgres-password
+          Parameters__billing-worker-secret: ci-worker-secret
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    strategy:
+      matrix:
+        service:
+          - { project: Customers.Api, name: customers }
+          - { project: Metering.Api, name: metering }
+          - { project: Billing.Api, name: billing }
+          - { project: Payments.Api, name: payments }
+          - { project: Notifications.Api, name: notifications }
+          - { project: Gateway, name: gateway }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "10.0.x" }
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Registry paths must be lower case, so we use the lower-case owner name.
+      - run: >
+          dotnet publish src/${{ matrix.service.project }} -c Release /t:PublishContainer
+          -p ContainerRegistry=ghcr.io
+          -p ContainerRepository=${GITHUB_REPOSITORY_OWNER,,}/voltbill-${{ matrix.service.name }}
+          -p ContainerImageTags=${{ github.sha }}
