@@ -1,9 +1,9 @@
 # VoltBill
 
 The reference code for the course "ASP.NET Core Microservices with .NET 10 and Aspire".
-This is the code at the end of **section 4: Running everything with Aspire**.
+This is the code at the end of **section 5: Metering, Billing and Payments**.
 
-So far: Customers with PostgreSQL.
+So far: Customers, Metering, Billing and Payments with PostgreSQL and Redis.
 
 ## Run it
 

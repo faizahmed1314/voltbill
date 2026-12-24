@@ -2,6 +2,9 @@
 # Works in Visual Studio, Rider, and VS Code with the REST Client extension.
 
 @customers = https://localhost:7204
+@metering = https://localhost:7220
+@billing = https://localhost:7101
+@payments = https://localhost:7128
 
 ### 1. Register a customer
 POST {{customers}}/customers
@@ -13,14 +16,32 @@ Content-Type: application/json
   "meterNumber": "MTR-5001"
 }
 
-### 2. List the customers
-GET {{customers}}/customers
-
-### 3. A bad request: the name is missing and the email is wrong
-POST {{customers}}/customers
+### 2. Record a meter reading. It does not reach Billing yet: that is section 7.
+POST {{metering}}/readings
 Content-Type: application/json
 
 {
-  "email": "not-an-email",
-  "meterNumber": "MTR-5002"
+  "meterId": "MTR-5001",
+  "kwh": 320
+}
+
+### 3. Run billing for last month: change the period. The seed data has two draft bills.
+POST {{billing}}/bill-runs
+Content-Type: application/json
+
+{
+  "period": "2026-11"
+}
+
+### 4. See the seeded bill: 320 kWh comes to 47.00 USD
+GET {{billing}}/bills/latest?meterId=MTR-1042
+
+### 5. Record a payment by hand (the section 5 assignment). Use the id of the bill.
+POST {{payments}}/payments
+Content-Type: application/json
+
+{
+  "billId": "00000000-0000-0000-0000-000000000000",
+  "amount": 47.00,
+  "currency": "USD"
 }
