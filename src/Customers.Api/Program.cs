@@ -21,20 +21,38 @@ builder.Services.AddGrpc();                         // section 6
 builder.AddMessaging();                             // section 7
 builder.AddOutboxPublisher<CustomersDbContext>();
 
+builder.Services.AddAuthentication()                // section 10
+    .AddKeycloakJwtBearer("keycloak", realm: "voltbill", o =>
+    {
+        o.Audience = "customers-api";
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters.RoleClaimType = "roles";
+        o.TokenValidationParameters.NameClaimType = "preferred_username";
+        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("manage-customers", p => p.RequireRole("voltbill-admin"))
+    .AddPolicy("read-tariffs", p => p.RequireRole("tariff-reader"));
+
 var app = builder.Build();
 
 app.MapOpenApi();              // /openapi/v1.json
 app.MapScalarApiReference();   // /scalar
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 var customers = app.MapGroup("/customers")
-    .WithTags("Customers");
+    .WithTags("Customers")
+    .RequireAuthorization("manage-customers");
 
 customers.MapPost("/", RegisterCustomer.Handle);
 customers.MapGet("/{id:guid}", GetCustomer.Handle);
 customers.MapPut("/{id:guid}", UpdateCustomer.Handle);
 customers.MapGet("/", ListCustomers.Handle);
 
-app.MapGrpcService<CustomerLookupService>();
+app.MapGrpcService<CustomerLookupService>()
+    .RequireAuthorization("read-tariffs");
 
 app.MapDefaultEndpoints();     // /health and /alive
 

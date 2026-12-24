@@ -7,6 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Keycloak.Authentication" Version="17.0.2-preview.1.26615.6" />
+    <!-- The Keycloak package brings an older version with a known security issue. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.2" />
     <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="17.0.2" />
     <PackageReference Include="Google.Protobuf" Version="3.37.0" />

@@ -27,10 +27,13 @@ builder.Services.AddScoped<TariffCache>();
 builder.Services.AddScoped<BillRun>();
 builder.Services.AddHostedService<BillRunService>();
 
-// gRPC client for Customers (section 6)
+// gRPC client for Customers (section 6), with a token from Keycloak (section 10)
+builder.Services.AddHttpClient("keycloak", c => c.BaseAddress = new Uri("https+http://keycloak"));
+builder.Services.AddTransient<ClientCredentialsHandler>();
 builder.Services
     .AddGrpcClient<CustomerLookup.CustomerLookupClient>(
-        o => o.Address = new Uri("https://customers"));
+        o => o.Address = new Uri("https://customers"))
+    .AddHttpMessageHandler<ClientCredentialsHandler>();
 builder.Services.AddScoped<TariffProvider>();
 
 // RabbitMQ (section 7)
@@ -41,21 +44,38 @@ builder.AddEventConsumer<ReadingRecorded, ReadingRecordedHandler>("billing.readi
 builder.AddEventConsumer<PaymentSucceeded, PaymentSucceededHandler>("billing.payment-succeeded");
 builder.AddEventConsumer<PaymentFailed, PaymentFailedHandler>("billing.payment-failed");
 
+// Keycloak (section 10)
+builder.Services.AddAuthentication()
+    .AddKeycloakJwtBearer("keycloak", realm: "voltbill", o =>
+    {
+        o.Audience = "billing-api";
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters.RoleClaimType = "roles";
+        o.TokenValidationParameters.NameClaimType = "preferred_username";
+        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("read-bills", p => p.RequireRole("billing-reader"))
+    .AddPolicy("admin", p => p.RequireRole("voltbill-admin"));
+
 var app = builder.Build();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
 
-var bills = app.MapGroup("/bills").WithTags("Bills");
-bills.MapGet("/{id:guid}", GetBill.Handle);
-bills.MapGet("/", ListBills.Handle);
-bills.MapGet("/latest", GetLatestBill.Handle);
+app.UseAuthentication();
+app.UseAuthorization();
 
-app.MapPost("/bill-runs", StartBillRun.Handle).WithTags("Bill runs");
+var bills = app.MapGroup("/bills").WithTags("Bills");
+bills.MapGet("/{id:guid}", GetBill.Handle).RequireAuthorization("read-bills");
+bills.MapGet("/", ListBills.Handle).RequireAuthorization("read-bills");
+bills.MapGet("/latest", GetLatestBill.Handle).RequireAuthorization("read-bills");
+
+app.MapPost("/bill-runs", StartBillRun.Handle).WithTags("Bill runs").RequireAuthorization("admin");
 
 var tariffs = app.MapGroup("/tariffs").WithTags("Tariffs");
-tariffs.MapGet("/{planId}", TariffEndpoints.Get);
-tariffs.MapPut("/{planId}", TariffEndpoints.Update);
+tariffs.MapGet("/{planId}", TariffEndpoints.Get).RequireAuthorization("read-bills");
+tariffs.MapPut("/{planId}", TariffEndpoints.Update).RequireAuthorization("admin");
 
 app.MapDefaultEndpoints();
 

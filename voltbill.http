@@ -2,9 +2,21 @@
 # Works in Visual Studio, Rider, and VS Code with the REST Client extension.
 
 @gateway = https://localhost:7097
+@keycloak = https://localhost:8080
 
-### 1. Register a customer
+### 1. Sign in as alice and get a token
+# @name login
+POST {{keycloak}}/realms/voltbill/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=voltbill-dev&username=alice&password=alice
+
+###
+@token = {{login.response.body.$.access_token}}
+
+### 2. Register a customer
 POST {{gateway}}/api/customers
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -13,8 +25,9 @@ Content-Type: application/json
   "meterNumber": "MTR-5001"
 }
 
-### 2. Record a meter reading
+### 3. Record a meter reading
 POST {{gateway}}/api/readings
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -22,11 +35,13 @@ Content-Type: application/json
   "kwh": 320
 }
 
-### 3. Run billing now instead of waiting for month end
+### 4. Run billing now instead of waiting for month end
 POST {{gateway}}/api/bill-runs
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {}
 
-### 4. See the bill: 320 kWh comes to 47.00 USD, and Payments has already paid it
+### 5. See the bill: 320 kWh comes to 47.00 USD, and Payments has already paid it
 GET {{gateway}}/api/bills/latest?meterId=MTR-5001
+Authorization: Bearer {{token}}

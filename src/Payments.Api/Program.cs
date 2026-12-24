@@ -22,15 +22,31 @@ builder.AddMessaging();
 builder.AddOutboxPublisher<PaymentsDbContext>();
 builder.AddEventConsumer<BillIssued, BillIssuedHandler>("payments.bills");
 
+builder.Services.AddAuthentication()
+    .AddKeycloakJwtBearer("keycloak", realm: "voltbill", o =>
+    {
+        o.Audience = "payments-api";
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters.RoleClaimType = "roles";
+        o.TokenValidationParameters.NameClaimType = "preferred_username";
+        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+    });
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("read-payments", p => p.RequireRole("billing-reader"))
+    .AddPolicy("admin", p => p.RequireRole("voltbill-admin"));
+
 var app = builder.Build();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 var payments = app.MapGroup("/payments").WithTags("Payments");
-payments.MapPost("/", PaymentEndpoints.Record);
-payments.MapGet("/{id:guid}", PaymentEndpoints.Get);
-payments.MapGet("/", PaymentEndpoints.ForBill);
+payments.MapPost("/", PaymentEndpoints.Record).RequireAuthorization("admin");
+payments.MapGet("/{id:guid}", PaymentEndpoints.Get).RequireAuthorization("read-payments");
+payments.MapGet("/", PaymentEndpoints.ForBill).RequireAuthorization("read-payments");
 
 app.MapDefaultEndpoints();
 

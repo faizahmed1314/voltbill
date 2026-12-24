@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,16 +24,31 @@ builder.Services.AddRateLimiter(o =>
         w.Window = TimeSpan.FromMinutes(1);
     });
 
-    // And 20 requests every 10 seconds for each IP address,
-    // so one noisy client cannot use up everyone's share.
+    // And 20 requests every 10 seconds for each user (or IP address without a token),
+    // so one noisy user cannot use up everyone's share.
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
-            ctx.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
+            ctx.User.Identity?.Name ?? ctx.Connection.RemoteIpAddress?.ToString() ?? "anonymous",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromSeconds(10) }));
 });
 
+// Check the token at the edge (section 10). YARP forwards the same
+// Authorization header, and each service checks it again.
+builder.Services.AddAuthentication()
+    .AddKeycloakJwtBearer("keycloak", realm: "voltbill", o =>
+    {
+        o.TokenValidationParameters.ValidAudiences =
+            ["customers-api", "metering-api", "billing-api", "payments-api"];
+        o.MapInboundClaims = false;
+        o.TokenValidationParameters.NameClaimType = "preferred_username";
+        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+    });
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseRateLimiter();
 
 app.MapReverseProxy();
