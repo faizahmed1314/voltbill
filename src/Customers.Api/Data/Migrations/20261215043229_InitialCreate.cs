@@ -28,23 +28,6 @@ namespace Customers.Api.Data.Migrations
                     table.PrimaryKey("PK_Customers", x => x.Id);
                 });
 
-            migrationBuilder.CreateTable(
-                name: "OutboxMessages",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "uuid", nullable: false),
-                    Type = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    RoutingKey = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
-                    Payload = table.Column<string>(type: "text", nullable: false),
-                    OccurredAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    TraceParent = table.Column<string>(type: "text", nullable: true),
-                    SentAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_OutboxMessages", x => x.Id);
-                });
-
             migrationBuilder.CreateIndex(
                 name: "IX_Customers_Email",
                 table: "Customers",
@@ -56,11 +39,6 @@ namespace Customers.Api.Data.Migrations
                 table: "Customers",
                 column: "MeterNumber",
                 unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OutboxMessages_SentAt",
-                table: "OutboxMessages",
-                column: "SentAt");
         }
 
         /// <inheritdoc />
@@ -68,9 +46,6 @@ namespace Customers.Api.Data.Migrations
         {
             migrationBuilder.DropTable(
                 name: "Customers");
-
-            migrationBuilder.DropTable(
-                name: "OutboxMessages");
         }
     }
 }

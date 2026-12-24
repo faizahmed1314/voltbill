@@ -26,17 +26,17 @@ var keycloak = builder.AddKeycloak("keycloak", 8080)
     .WithEnvironment("BILLING_WORKER_SECRET", billingWorkerSecret);
 
 // Services
-var customers = builder.AddProject<Projects.Customers_Api>("customers")
+var customers = builder.AddDotnetProject("customers", "../Customers.Api/Customers.Api.csproj")
     .WithReference(customersDb).WaitFor(customersDb)
     .WithReference(rabbit).WaitFor(rabbit)
     .WithReference(keycloak).WaitFor(keycloak);
 
-var metering = builder.AddProject<Projects.Metering_Api>("metering")
+var metering = builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
     .WithReference(meteringDb).WaitFor(meteringDb)
     .WithReference(rabbit).WaitFor(rabbit)
     .WithReference(keycloak).WaitFor(keycloak);
 
-var billing = builder.AddProject<Projects.Billing_Api>("billing")
+var billing = builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
     .WithReference(billingDb).WaitFor(billingDb)
     .WithReference(cache).WaitFor(cache)
     .WithReference(rabbit).WaitFor(rabbit)
@@ -44,16 +44,16 @@ var billing = builder.AddProject<Projects.Billing_Api>("billing")
     .WithReference(customers)
     .WithEnvironment("Keycloak__ClientSecret", billingWorkerSecret);
 
-var payments = builder.AddProject<Projects.Payments_Api>("payments")
+var payments = builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")
     .WithReference(paymentsDb).WaitFor(paymentsDb)
     .WithReference(rabbit).WaitFor(rabbit)
     .WithReference(keycloak).WaitFor(keycloak);
 
-builder.AddProject<Projects.Notifications_Api>("notifications")
+builder.AddDotnetProject("notifications", "../Notifications.Api/Notifications.Api.csproj")
     .WithReference(cache).WaitFor(cache)
     .WithReference(rabbit).WaitFor(rabbit);
 
-var gateway = builder.AddProject<Projects.Gateway>("gateway")
+var gateway = builder.AddDotnetProject("gateway", "../Gateway/Gateway.csproj")
     .WithReference(customers)
     .WithReference(metering)
     .WithReference(billing)

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.Http.Headers;
 using Aspire.Hosting;
 
@@ -5,7 +6,8 @@ namespace VoltBill.EndToEndTests;
 
 public class ReadingToBillTests
 {
-    private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(5);
+    // The first run also downloads the container images, so start the AppHost once before this test.
+    private static readonly TimeSpan StartupTimeout = TimeSpan.FromMinutes(10);
 
     [Fact]
     public async Task A_320_kWh_reading_becomes_a_47_dollar_bill()
@@ -16,12 +18,31 @@ public class ReadingToBillTests
         var appHost = await DistributedApplicationTestingBuilder
             .CreateAsync<Projects.VoltBill_AppHost>(ct);
         await using var app = await appHost.BuildAsync(ct);
-        await app.StartAsync(ct);
 
+        // StartAsync waits until every container is healthy. Without a time limit,
+        // one unhealthy container would keep this test waiting forever.
         using var startup = CancellationTokenSource.CreateLinkedTokenSource(ct);
         startup.CancelAfter(StartupTimeout);
-        foreach (var name in new[] { "customers", "metering", "billing", "payments" })
-            await app.ResourceNotifications.WaitForResourceHealthyAsync(name, startup.Token);
+
+        // Remember the last state of every resource, so a timeout can say what was not ready.
+        var states = new ConcurrentDictionary<string, string>();
+        _ = Task.Run(async () =>
+        {
+            await foreach (var e in app.ResourceNotifications.WatchAsync(startup.Token))
+                states[e.Resource.Name] = $"{e.Snapshot.State?.Text ?? "Unknown"}, {e.Snapshot.HealthStatus?.ToString() ?? "no health status"}";
+        }, ct);
+
+        try
+        {
+            await app.StartAsync(startup.Token).WaitAsync(startup.Token);
+            foreach (var name in new[] { "customers", "metering", "billing", "payments" })
+                await app.ResourceNotifications.WaitForResourceHealthyAsync(name, startup.Token);
+        }
+        catch (OperationCanceledException) when (startup.IsCancellationRequested && !ct.IsCancellationRequested)
+        {
+            var report = string.Join("\n", states.OrderBy(s => s.Key).Select(s => $"  {s.Key}: {s.Value}"));
+            throw new TimeoutException($"VoltBill did not start in {StartupTimeout.TotalMinutes} minutes.\n{report}");
+        }
 
         // Sign in as the test user alice (section 10).
         var token = await GetTokenAsync(app, ct);

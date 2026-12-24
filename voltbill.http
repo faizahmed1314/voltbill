@@ -12,7 +12,7 @@ Content-Type: application/x-www-form-urlencoded
 grant_type=password&client_id=voltbill-dev&username=alice&password=alice
 
 ###
-@token = {{login.response.body.access_token}}
+@token = {{login.response.body.$.access_token}}
 
 ### 2. Register a customer
 POST {{gateway}}/api/customers

@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -10,20 +10,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.Docker" Version="13.6.5" />
-    <PackageReference Include="Aspire.Hosting.Keycloak" Version="13.6.5-preview.1.26559.7" />
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
-    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="13.6.5" />
-    <PackageReference Include="Aspire.Hosting.Redis" Version="13.6.5" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Customers.Api\Customers.Api.csproj" />
-    <ProjectReference Include="..\Metering.Api\Metering.Api.csproj" />
-    <ProjectReference Include="..\Billing.Api\Billing.Api.csproj" />
-    <ProjectReference Include="..\Payments.Api\Payments.Api.csproj" />
-    <ProjectReference Include="..\Notifications.Api\Notifications.Api.csproj" />
-    <ProjectReference Include="..\Gateway\Gateway.csproj" />
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Docker" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Keycloak" Version="17.0.2-preview.1.26615.6" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.RabbitMQ" Version="17.0.2" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.2" />
+    <!-- Aspire brings an older version with a known security issue. -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>
