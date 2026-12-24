@@ -14,7 +14,7 @@ var paymentsDb = postgres.AddDatabase("paymentsdb");
 var cache = builder.AddRedis("cache");
 
 // Services
-builder.AddDotnetProject("customers", "../Customers.Api/Customers.Api.csproj")
+var customers = builder.AddDotnetProject("customers", "../Customers.Api/Customers.Api.csproj")
     .WithReference(customersDb).WaitFor(customersDb);
 
 builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
@@ -22,7 +22,8 @@ builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
 
 builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
     .WithReference(billingDb).WaitFor(billingDb)
-    .WithReference(cache).WaitFor(cache);
+    .WithReference(cache).WaitFor(cache)
+    .WithReference(customers);
 
 builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")
     .WithReference(paymentsDb).WaitFor(paymentsDb);

@@ -9,6 +9,12 @@
   <ItemGroup>
     <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="17.0.2" />
     <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="17.0.2" />
+    <PackageReference Include="Google.Protobuf" Version="3.37.0" />
+    <PackageReference Include="Grpc.Net.ClientFactory" Version="2.85.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
@@ -16,6 +22,11 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="10.11.1" />
     <PackageReference Include="Scalar.AspNetCore" Version="3.5.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The same contract file Customers uses. We only generate the client. -->
+    <Protobuf Include="..\Customers.Api\Protos\customers.proto" GrpcServices="Client" Link="Protos\customers.proto" />
   </ItemGroup>
 
   <ItemGroup>

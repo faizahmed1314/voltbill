@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option csharp_namespace = "VoltBill.Customers.Grpc";
+
+package customers;
+
+// The one synchronous call in VoltBill: Billing asks Customers for a tariff.
+service CustomerLookup {
+  rpc GetTariff (GetTariffRequest) returns (TariffReply);
+}
+
+message GetTariffRequest {
+  string customer_id = 1;
+}
+
+message TariffReply {
+  string plan_id = 1;
+  string currency = 2;
+}

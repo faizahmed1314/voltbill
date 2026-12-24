@@ -26,6 +26,7 @@ Content-Type: application/json
 }
 
 ### 3. Run billing for last month: change the period. The seed data has two draft bills.
+# It says 0 if you already ran it in section 5: a bill is issued only once.
 POST {{billing}}/bill-runs
 Content-Type: application/json
 

@@ -3,6 +3,7 @@ using Billing.Api.Features;
 using Billing.Api.Tariffs;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using VoltBill.Customers.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,12 @@ builder.Services.AddHybridCache();      // uses Redis as its second level
 builder.Services.AddScoped<TariffCache>();
 builder.Services.AddScoped<BillRun>();
 builder.Services.AddHostedService<BillRunService>();
+
+// gRPC client for Customers (section 6)
+builder.Services
+    .AddGrpcClient<CustomerLookup.CustomerLookupClient>(
+        o => o.Address = new Uri("https://customers"));
+builder.Services.AddScoped<TariffProvider>();
 
 var app = builder.Build();
 

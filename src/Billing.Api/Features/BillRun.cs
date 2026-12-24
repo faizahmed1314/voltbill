@@ -8,6 +8,7 @@ namespace Billing.Api.Features;
 // Issues every draft bill of one period.
 public sealed class BillRun(
     BillingDbContext db,
+    TariffProvider tariffProvider,
     TariffCache tariffs,
     TimeProvider clock,
     ILogger<BillRun> logger)
@@ -26,9 +27,10 @@ public sealed class BillRun(
         {
             try
             {
-                // Everyone is on the residential plan for now. Section 6 asks Customers for the real one.
-                var plan = await tariffs.GetAsync("residential", ct)
-                    ?? throw new InvalidOperationException("Unknown tariff residential");
+                // Which plan is the customer on? Ask Customers over gRPC.
+                var reply = await tariffProvider.GetPlanAsync(bill.CustomerId, ct);
+                var plan = await tariffs.GetAsync(reply?.PlanId ?? "residential", ct)
+                    ?? throw new InvalidOperationException($"Unknown tariff {reply?.PlanId}");
 
                 bill.Issue(plan, clock.GetUtcNow());
                 await db.SaveChangesAsync(ct);

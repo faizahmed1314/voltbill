@@ -1,5 +1,6 @@
 using Customers.Api.Data;
 using Customers.Api.Features;
+using Customers.Api.Grpc;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -14,6 +15,8 @@ builder.Services.AddOpenApi();
 builder.AddNpgsqlDbContext<CustomersDbContext>("customersdb",
     configureDbContextOptions: o => o.UseAsyncSeeding(SeedData.SeedAsync));
 
+builder.Services.AddGrpc();                         // section 6
+
 var app = builder.Build();
 
 app.MapOpenApi();              // /openapi/v1.json
@@ -26,6 +29,8 @@ customers.MapPost("/", RegisterCustomer.Handle);
 customers.MapGet("/{id:guid}", GetCustomer.Handle);
 customers.MapPut("/{id:guid}", UpdateCustomer.Handle);
 customers.MapGet("/", ListCustomers.Handle);
+
+app.MapGrpcService<CustomerLookupService>();
 
 app.MapDefaultEndpoints();     // /health and /alive
 
