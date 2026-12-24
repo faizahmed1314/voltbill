@@ -41,7 +41,9 @@ builder.Services.AddAuthentication()
             ["customers-api", "metering-api", "billing-api", "payments-api"];
         o.MapInboundClaims = false;
         o.TokenValidationParameters.NameClaimType = "preferred_username";
-        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        // Section 14: inside Docker Compose, Keycloak is plain HTTP on the private network.
+        o.RequireHttpsMetadata = builder.Configuration.GetValue(
+            "Keycloak:RequireHttpsMetadata", !builder.Environment.IsDevelopment());
     });
 builder.Services.AddAuthorization();
 

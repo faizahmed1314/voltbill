@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Customers.Api.Data;
 using Customers.Api.Features;
 using Customers.Api.Grpc;
@@ -18,6 +19,19 @@ builder.AddNpgsqlDbContext<CustomersDbContext>("customersdb",
 
 builder.Services.AddGrpc();                         // section 6
 
+// Section 14: in Docker Compose there is no TLS. gRPC needs HTTP/2, and HTTP/2
+// without TLS only works on a port that speaks nothing else. So in containers
+// we listen on two ports: HTTP/1.1 + HTTP/2 for REST, HTTP/2 only for gRPC.
+if (builder.Configuration["GRPC_PORT"] is { } grpcPort &&
+    builder.Configuration["HTTP_PORTS"] is { } httpPort)
+{
+    builder.WebHost.ConfigureKestrel(k =>
+    {
+        k.ListenAnyIP(int.Parse(httpPort));
+        k.ListenAnyIP(int.Parse(grpcPort), o => o.Protocols = HttpProtocols.Http2);
+    });
+}
+
 builder.AddMessaging();                             // section 7
 builder.AddOutboxPublisher<CustomersDbContext>();
 
@@ -28,7 +42,9 @@ builder.Services.AddAuthentication()                // section 10
         o.MapInboundClaims = false;
         o.TokenValidationParameters.RoleClaimType = "roles";
         o.TokenValidationParameters.NameClaimType = "preferred_username";
-        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        // Section 14: inside Docker Compose, Keycloak is plain HTTP on the private network.
+        o.RequireHttpsMetadata = builder.Configuration.GetValue(
+            "Keycloak:RequireHttpsMetadata", !builder.Environment.IsDevelopment());
     });
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("manage-customers", p => p.RequireRole("voltbill-admin"))
@@ -77,7 +93,7 @@ app.MapGrpcService<CustomerLookupService>()
 app.MapDefaultEndpoints();     // /health and /alive
 
 // Create or update the database and add the seed data. Fine for a course;
-// in production run migrations as a separate step.
+// in production run migrations as a separate step (section 14).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CustomersDbContext>();

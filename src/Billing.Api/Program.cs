@@ -34,7 +34,9 @@ builder.Services.AddHttpClient("keycloak", c => c.BaseAddress = new Uri("https+h
 builder.Services.AddTransient<ClientCredentialsHandler>();
 builder.Services
     .AddGrpcClient<CustomerLookup.CustomerLookupClient>(
-        o => o.Address = new Uri("https://customers"))
+        // https in development. Section 14: in Docker Compose there is no TLS, so the
+        // AppHost points us at the HTTP/2-only "grpc" endpoint of Customers instead.
+        o => o.Address = new Uri(builder.Configuration["Customers:GrpcAddress"] ?? "https://customers"))
     .AddHttpMessageHandler<ClientCredentialsHandler>();
 builder.Services.AddScoped<TariffProvider>();
 
@@ -59,7 +61,9 @@ builder.Services.AddAuthentication()
         o.MapInboundClaims = false;
         o.TokenValidationParameters.RoleClaimType = "roles";
         o.TokenValidationParameters.NameClaimType = "preferred_username";
-        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        // Section 14: inside Docker Compose, Keycloak is plain HTTP on the private network.
+        o.RequireHttpsMetadata = builder.Configuration.GetValue(
+            "Keycloak:RequireHttpsMetadata", !builder.Environment.IsDevelopment());
     });
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("read-bills", p => p.RequireRole("billing-reader"))

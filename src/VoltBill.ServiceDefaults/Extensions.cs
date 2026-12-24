@@ -95,7 +95,8 @@ public static class Extensions
 
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        // They return only Healthy/Unhealthy, no details.
+        // We map these in every environment because Docker Compose uses them
+        // too (section 14). They return only Healthy/Unhealthy, no details.
 
         // Ready: every check must pass (database, broker, ...).
         app.MapHealthChecks(HealthEndpointPath);

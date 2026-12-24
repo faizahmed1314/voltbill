@@ -25,7 +25,9 @@ builder.Services.AddAuthentication()                // section 10
         o.MapInboundClaims = false;
         o.TokenValidationParameters.RoleClaimType = "roles";
         o.TokenValidationParameters.NameClaimType = "preferred_username";
-        o.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
+        // Section 14: inside Docker Compose, Keycloak is plain HTTP on the private network.
+        o.RequireHttpsMetadata = builder.Configuration.GetValue(
+            "Keycloak:RequireHttpsMetadata", !builder.Environment.IsDevelopment());
     });
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("record-readings", p => p.RequireRole("meter-reader"));
