@@ -32,6 +32,11 @@ builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
     .WithReference(customers);
 
 builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")
-    .WithReference(paymentsDb).WaitFor(paymentsDb);
+    .WithReference(paymentsDb).WaitFor(paymentsDb)
+    .WithReference(rabbit).WaitFor(rabbit);
+
+builder.AddDotnetProject("notifications", "../Notifications.Api/Notifications.Api.csproj")
+    .WithReference(cache).WaitFor(cache)
+    .WithReference(rabbit).WaitFor(rabbit);
 
 builder.Build().Run();

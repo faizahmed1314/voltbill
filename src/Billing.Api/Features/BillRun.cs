@@ -2,6 +2,8 @@ using Billing.Api.Data;
 using Billing.Api.Domain;
 using Billing.Api.Tariffs;
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 namespace Billing.Api.Features;
 
@@ -33,6 +35,9 @@ public sealed class BillRun(
                     ?? throw new InvalidOperationException($"Unknown tariff {reply?.PlanId}");
 
                 bill.Issue(plan, clock.GetUtcNow());
+                db.Outbox.Add(OutboxMessage.From(new BillIssued(
+                    bill.Id, bill.CustomerId, bill.CustomerEmail,
+                    bill.Period, bill.Total.Amount, bill.Total.Currency)));
                 await db.SaveChangesAsync(ct);
 
                 issued++;

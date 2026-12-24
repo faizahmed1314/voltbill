@@ -3,6 +3,7 @@
     <Project Path="src/Billing.Api/Billing.Api.csproj" />
     <Project Path="src/Customers.Api/Customers.Api.csproj" />
     <Project Path="src/Metering.Api/Metering.Api.csproj" />
+    <Project Path="src/Notifications.Api/Notifications.Api.csproj" />
     <Project Path="src/Payments.Api/Payments.Api.csproj" />
     <Project Path="src/VoltBill.AppHost/VoltBill.AppHost.csproj" />
     <Project Path="src/VoltBill.Messaging/VoltBill.Messaging.csproj" />

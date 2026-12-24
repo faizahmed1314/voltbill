@@ -15,3 +15,30 @@ public sealed record ReadingRecorded(
 {
     public static string RoutingKey => "metering.reading-recorded";
 }
+
+public sealed record BillIssued(
+    Guid BillId, Guid CustomerId, string CustomerEmail,
+    string Period, decimal Amount, string Currency) : IIntegrationEvent
+{
+    public static string RoutingKey => "billing.bill-issued";
+}
+
+public sealed record BillOverdue(
+    Guid BillId, Guid CustomerId, string CustomerEmail,
+    decimal Amount, string Currency) : IIntegrationEvent
+{
+    public static string RoutingKey => "billing.bill-overdue";
+}
+
+public sealed record PaymentSucceeded(
+    Guid PaymentId, Guid BillId, string CustomerEmail,
+    decimal Amount, string Currency) : IIntegrationEvent
+{
+    public static string RoutingKey => "payments.payment-succeeded";
+}
+
+public sealed record PaymentFailed(
+    Guid PaymentId, Guid BillId, string CustomerEmail, string Reason) : IIntegrationEvent
+{
+    public static string RoutingKey => "payments.payment-failed";
+}

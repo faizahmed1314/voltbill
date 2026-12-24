@@ -5,11 +5,12 @@ using VoltBill.Messaging;
 namespace Billing.Api.Data;
 
 public sealed class BillingDbContext(DbContextOptions<BillingDbContext> options)
-    : DbContext(options), IHasInbox
+    : DbContext(options), IHasOutbox, IHasInbox
 {
     public DbSet<Bill> Bills => Set<Bill>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TariffPlan> Tariffs => Set<TariffPlan>();
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
     public DbSet<InboxMessage> Inbox => Set<InboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -43,6 +44,7 @@ public sealed class BillingDbContext(DbContextOptions<BillingDbContext> options)
             e.ComplexCollection(t => t.Tiers, tiers => tiers.ToJson());
         });
 
+        modelBuilder.AddOutbox();
         modelBuilder.AddInbox();
     }
 }

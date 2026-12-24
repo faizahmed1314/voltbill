@@ -35,8 +35,11 @@ builder.Services.AddScoped<TariffProvider>();
 
 // RabbitMQ (section 7)
 builder.AddMessaging();
+builder.AddOutboxPublisher<BillingDbContext>();
 builder.AddEventConsumer<CustomerRegistered, CustomerRegisteredHandler>("billing.customers");
 builder.AddEventConsumer<ReadingRecorded, ReadingRecordedHandler>("billing.readings");
+builder.AddEventConsumer<PaymentSucceeded, PaymentSucceededHandler>("billing.payment-succeeded");
+builder.AddEventConsumer<PaymentFailed, PaymentFailedHandler>("billing.payment-failed");
 
 var app = builder.Build();
 

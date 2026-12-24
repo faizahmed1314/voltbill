@@ -31,15 +31,5 @@ Content-Type: application/json
 
 {}
 
-### 4. See the bill: 320 kWh comes to 47.00 USD
+### 4. See the bill: 320 kWh comes to 47.00 USD, and Payments has already paid it
 GET {{billing}}/bills/latest?meterId=MTR-5001
-
-### 5. Record a payment by hand (the section 5 assignment). Use the id of the bill.
-POST {{payments}}/payments
-Content-Type: application/json
-
-{
-  "billId": "00000000-0000-0000-0000-000000000000",
-  "amount": 47.00,
-  "currency": "USD"
-}

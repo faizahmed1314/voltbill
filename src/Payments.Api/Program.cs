@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Payments.Api.Data;
 using Payments.Api.Features;
+using Payments.Api.Messaging;
 using Scalar.AspNetCore;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,12 @@ builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
 builder.AddNpgsqlDbContext<PaymentsDbContext>("paymentsdb");
+
+builder.Services.AddSingleton<FakePaymentProvider>();
+
+builder.AddMessaging();
+builder.AddOutboxPublisher<PaymentsDbContext>();
+builder.AddEventConsumer<BillIssued, BillIssuedHandler>("payments.bills");
 
 var app = builder.Build();
 
