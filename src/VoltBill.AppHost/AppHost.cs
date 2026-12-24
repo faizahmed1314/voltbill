@@ -21,22 +21,29 @@ var customers = builder.AddDotnetProject("customers", "../Customers.Api/Customer
     .WithReference(customersDb).WaitFor(customersDb)
     .WithReference(rabbit).WaitFor(rabbit);
 
-builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
+var metering = builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
     .WithReference(meteringDb).WaitFor(meteringDb)
     .WithReference(rabbit).WaitFor(rabbit);
 
-builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
+var billing = builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
     .WithReference(billingDb).WaitFor(billingDb)
     .WithReference(cache).WaitFor(cache)
     .WithReference(rabbit).WaitFor(rabbit)
     .WithReference(customers);
 
-builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")
+var payments = builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")
     .WithReference(paymentsDb).WaitFor(paymentsDb)
     .WithReference(rabbit).WaitFor(rabbit);
 
 builder.AddDotnetProject("notifications", "../Notifications.Api/Notifications.Api.csproj")
     .WithReference(cache).WaitFor(cache)
     .WithReference(rabbit).WaitFor(rabbit);
+
+builder.AddDotnetProject("gateway", "../Gateway/Gateway.csproj")
+    .WithReference(customers)
+    .WithReference(metering)
+    .WithReference(billing)
+    .WithReference(payments)
+    .WithExternalHttpEndpoints();
 
 builder.Build().Run();

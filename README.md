@@ -1,9 +1,9 @@
 # VoltBill
 
 The reference code for the course "ASP.NET Core Microservices with .NET 10 and Aspire".
-This is the code at the end of **section 7: Asynchronous messaging with RabbitMQ**.
+This is the code at the end of **section 9: API gateway with YARP**.
 
-So far: Customers, Metering, Billing and Payments with PostgreSQL, Redis and RabbitMQ.
+So far: Customers, Metering, Billing, Payments and Notifications behind a YARP gateway, with PostgreSQL, Redis and RabbitMQ.
 
 ## Run it
 

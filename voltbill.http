@@ -1,13 +1,10 @@
 # VoltBill demo requests. Start the AppHost first (dotnet run in src/VoltBill.AppHost).
 # Works in Visual Studio, Rider, and VS Code with the REST Client extension.
 
-@customers = https://localhost:7204
-@metering = https://localhost:7220
-@billing = https://localhost:7101
-@payments = https://localhost:7128
+@gateway = https://localhost:7097
 
 ### 1. Register a customer
-POST {{customers}}/customers
+POST {{gateway}}/api/customers
 Content-Type: application/json
 
 {
@@ -17,7 +14,7 @@ Content-Type: application/json
 }
 
 ### 2. Record a meter reading
-POST {{metering}}/readings
+POST {{gateway}}/api/readings
 Content-Type: application/json
 
 {
@@ -26,10 +23,10 @@ Content-Type: application/json
 }
 
 ### 3. Run billing now instead of waiting for month end
-POST {{billing}}/bill-runs
+POST {{gateway}}/api/bill-runs
 Content-Type: application/json
 
 {}
 
 ### 4. See the bill: 320 kWh comes to 47.00 USD, and Payments has already paid it
-GET {{billing}}/bills/latest?meterId=MTR-5001
+GET {{gateway}}/api/bills/latest?meterId=MTR-5001

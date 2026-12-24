@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Billing.Api/Billing.Api.csproj" />
     <Project Path="src/Customers.Api/Customers.Api.csproj" />
+    <Project Path="src/Gateway/Gateway.csproj" />
     <Project Path="src/Metering.Api/Metering.Api.csproj" />
     <Project Path="src/Notifications.Api/Notifications.Api.csproj" />
     <Project Path="src/Payments.Api/Payments.Api.csproj" />
