@@ -84,4 +84,13 @@ public sealed class Bill
         Status = BillStatus.Overdue;
         return true;
     }
+
+    // A shortcut for tests: a bill for this usage, priced with this plan.
+    public static Bill Calculate(TariffPlan plan, decimal kwh)
+    {
+        var bill = CreateDraft(Guid.Empty, "test@example.com", "test");
+        bill.AddUsage(kwh);
+        bill.Issue(plan, DateTimeOffset.UnixEpoch);
+        return bill;
+    }
 }

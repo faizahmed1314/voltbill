@@ -1,7 +1,7 @@
 # VoltBill
 
 The reference code for the course "ASP.NET Core Microservices with .NET 10 and Aspire".
-This is the code at the end of **section 12: Observability with OpenTelemetry**.
+This is the code at the end of **section 13: Testing microservices**.
 
 So far: Customers, Metering, Billing, Payments and Notifications behind a YARP gateway, with PostgreSQL, Redis, RabbitMQ and Keycloak.
 
@@ -22,3 +22,10 @@ Open the Aspire dashboard link printed in the terminal.
 Then send the requests in `voltbill.http`.
 
 Test users in Keycloak: `alice` / `alice` (admin, meter reader, billing reader) and `bob` / `bob` (no roles).
+
+## Test it
+
+```bash
+dotnet test --project tests/Billing.Tests
+dotnet test --project tests/VoltBill.EndToEndTests
+```

@@ -10,4 +10,8 @@
     <Project Path="src/VoltBill.Messaging/VoltBill.Messaging.csproj" />
     <Project Path="src/VoltBill.ServiceDefaults/VoltBill.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Billing.Tests/Billing.Tests.csproj" />
+    <Project Path="tests/VoltBill.EndToEndTests/VoltBill.EndToEndTests.csproj" />
+  </Folder>
 </Solution>

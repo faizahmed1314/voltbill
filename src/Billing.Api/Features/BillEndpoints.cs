@@ -44,7 +44,7 @@ public static class ListBills
 
 public static class GetLatestBill
 {
-    // The newest issued bill for a meter.
+    // The newest issued bill for a meter. Used by the end-to-end test.
     public static async Task<Results<Ok<BillResponse>, NotFound>> Handle(
         string meterId, BillingDbContext db, CancellationToken ct)
     {
@@ -63,7 +63,7 @@ public sealed record StartBillRunRequest([RegularExpression(@"^\d{4}-\d{2}$")] s
 
 public static class StartBillRun
 {
-    // Runs a bill run now, for demos. Defaults to the current month.
+    // Runs a bill run now, for demos and tests. Defaults to the current month.
     public static async Task<Ok<object>> Handle(
         StartBillRunRequest request, BillRun run, TimeProvider clock, CancellationToken ct)
     {
