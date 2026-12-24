@@ -5,13 +5,14 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddValidation();
+builder.AddServiceDefaults();                       // section 4
+
+builder.Services.AddValidation();                   // section 3
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
-builder.Services.AddDbContext<CustomersDbContext>(o => o
-    .UseNpgsql(builder.Configuration.GetConnectionString("customersdb"))
-    .UseAsyncSeeding(SeedData.SeedAsync));
+builder.AddNpgsqlDbContext<CustomersDbContext>("customersdb",
+    configureDbContextOptions: o => o.UseAsyncSeeding(SeedData.SeedAsync));
 
 var app = builder.Build();
 
@@ -25,6 +26,8 @@ customers.MapPost("/", RegisterCustomer.Handle);
 customers.MapGet("/{id:guid}", GetCustomer.Handle);
 customers.MapPut("/{id:guid}", UpdateCustomer.Handle);
 customers.MapGet("/", ListCustomers.Handle);
+
+app.MapDefaultEndpoints();     // /health and /alive
 
 // Create or update the database and add the seed data. Fine for a course;
 // in production run migrations as a separate step.

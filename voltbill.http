@@ -1,4 +1,4 @@
-# VoltBill demo requests. Start Customers first (see the README).
+# VoltBill demo requests. Start the AppHost first (dotnet run in src/VoltBill.AppHost).
 # Works in Visual Studio, Rider, and VS Code with the REST Client extension.
 
 @customers = https://localhost:7204

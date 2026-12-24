@@ -1,5 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Customers.Api/Customers.Api.csproj" />
+    <Project Path="src/VoltBill.AppHost/VoltBill.AppHost.csproj" />
+    <Project Path="src/VoltBill.ServiceDefaults/VoltBill.ServiceDefaults.csproj" />
   </Folder>
 </Solution>
