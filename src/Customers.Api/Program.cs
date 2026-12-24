@@ -36,6 +36,26 @@ builder.Services.AddAuthorizationBuilder()
 
 var app = builder.Build();
 
+// Chaos switches for section 11. Development only.
+// Flip them in appsettings.Development.json while the app runs; the file is re-read on save.
+//   "Chaos": { "Slow": true }   half the requests wait 15 seconds
+//   "Chaos": { "Down": true }   every request fails at once with 503
+if (app.Environment.IsDevelopment())
+{
+    app.Use(async (ctx, next) =>
+    {
+        var chaos = app.Configuration.GetSection("Chaos");
+        if (chaos.GetValue<bool>("Down"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            return;
+        }
+        if (chaos.GetValue<bool>("Slow") && Random.Shared.NextDouble() < 0.5)
+            await Task.Delay(TimeSpan.FromSeconds(15), ctx.RequestAborted);
+        await next();
+    });
+}
+
 app.MapOpenApi();              // /openapi/v1.json
 app.MapScalarApiReference();   // /scalar
 

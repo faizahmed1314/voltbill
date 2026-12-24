@@ -6,12 +6,13 @@ namespace Billing.Api.Tariffs;
 // Asks Customers which plan a customer is on, over gRPC (section 6).
 public sealed class TariffProvider(
     CustomerLookup.CustomerLookupClient client,
+    IConfiguration config,
     ILogger<TariffProvider> logger)
 {
     public async Task<TariffReply?> GetPlanAsync(Guid customerId, CancellationToken ct = default)
     {
-        // Always set a deadline. Without one, a slow Customers blocks the bill run.
-        var deadline = TimeSpan.FromSeconds(2);
+        // Always set a deadline. 2 seconds by default; section 11 raises it.
+        var deadline = TimeSpan.FromSeconds(config.GetValue("Customers:DeadlineSeconds", 2));
 
         try
         {

@@ -3,6 +3,7 @@ using Billing.Api.Features;
 using Billing.Api.Messaging;
 using Billing.Api.Tariffs;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Http.Resilience;
 using Scalar.AspNetCore;
 using VoltBill.Customers.Grpc;
 using VoltBill.Messaging;
@@ -35,6 +36,11 @@ builder.Services
         o => o.Address = new Uri("https://customers"))
     .AddHttpMessageHandler<ClientCredentialsHandler>();
 builder.Services.AddScoped<TariffProvider>();
+
+// Section 11: the circuit breaker normally needs 100 calls in 30 seconds before it
+// can open. We lower that so we can watch it open in the chaos demo.
+builder.Services.ConfigureAll<HttpStandardResilienceOptions>(
+    o => o.CircuitBreaker.MinimumThroughput = 10);
 
 // RabbitMQ (section 7)
 builder.AddMessaging();

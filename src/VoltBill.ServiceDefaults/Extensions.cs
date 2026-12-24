@@ -9,8 +9,8 @@ using OpenTelemetry.Trace;
 
 namespace Microsoft.Extensions.Hosting;
 
-// Shared setup for every VoltBill service: OpenTelemetry, health checks
-// and service discovery.
+// Shared setup for every VoltBill service: OpenTelemetry, health checks,
+// service discovery and the standard resilience handler.
 public static class Extensions
 {
     private const string HealthEndpointPath = "/health";
@@ -26,6 +26,9 @@ public static class Extensions
 
         builder.Services.ConfigureHttpClientDefaults(http =>
         {
+            // Retries, timeouts and a circuit breaker on every HttpClient (section 11).
+            http.AddStandardResilienceHandler();
+
             // "https+http://customers" style names are resolved by service discovery.
             http.AddServiceDiscovery();
         });
