@@ -26,6 +26,7 @@ builder.Services.AddHybridCache();      // uses Redis as its second level
 
 builder.Services.AddScoped<TariffCache>();
 builder.Services.AddScoped<BillRun>();
+builder.Services.AddSingleton<BillingMetrics>();
 builder.Services.AddHostedService<BillRunService>();
 
 // gRPC client for Customers (section 6), with a token from Keycloak (section 10)

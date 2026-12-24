@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +15,7 @@ public sealed class OutboxMessage
     public required string RoutingKey { get; init; }
     public required string Payload { get; init; }
     public DateTimeOffset OccurredAt { get; init; }
+    public string? TraceParent { get; init; }   // so the trace continues later (lecture 12.2)
     public DateTimeOffset? SentAt { get; set; }
 
     public static OutboxMessage From<TEvent>(TEvent evt) where TEvent : IIntegrationEvent => new()
@@ -23,6 +25,7 @@ public sealed class OutboxMessage
         RoutingKey = TEvent.RoutingKey,
         Payload = JsonSerializer.Serialize(evt, EventJson.Options),
         OccurredAt = DateTimeOffset.UtcNow,
+        TraceParent = Activity.Current?.Id,
     };
 }
 
@@ -68,8 +71,14 @@ public sealed class OutboxPublisher<TDb>(
 
         foreach (var message in pending)
         {
-            await publisher.PublishAsync(message.Type, message.RoutingKey,
-                message.Id.ToString(), System.Text.Encoding.UTF8.GetBytes(message.Payload), ct);
+            // Continue the trace of the request that created the event.
+            ActivityContext.TryParse(message.TraceParent, null, out var parent);
+            using (var activity = Telemetry.Source.StartActivity(
+                $"{message.Type} outbox", ActivityKind.Internal, parent))
+            {
+                await publisher.PublishAsync(message.Type, message.RoutingKey,
+                    message.Id.ToString(), System.Text.Encoding.UTF8.GetBytes(message.Payload), ct);
+            }
 
             message.SentAt = DateTimeOffset.UtcNow;
             await db.SaveChangesAsync(ct);   // crash before this line? we send it again: a duplicate

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -42,6 +43,14 @@ public sealed class EventConsumer<TEvent>(
         {
             var messageId = ea.BasicProperties.MessageId ?? ea.DeliveryTag.ToString();
 
+            // Join the trace that the publisher started (lecture 12.2).
+            var parent = Telemetry.Extract(ea.BasicProperties);
+            using var activity = Telemetry.Source.StartActivity(
+                $"{queue} process", ActivityKind.Consumer, parent.ActivityContext);
+            activity?.SetTag("messaging.system", "rabbitmq");
+            activity?.SetTag("messaging.destination.name", queue);
+            activity?.SetTag("messaging.message.id", messageId);
+
             for (var attempt = 1; attempt <= MaxAttempts; attempt++)
             {
                 try
@@ -68,6 +77,7 @@ public sealed class EventConsumer<TEvent>(
                     // Out of attempts: no requeue, so the dead-letter exchange moves it to <queue>.dlq.
                     logger.LogError(ex, "Message {MessageId} from {Queue} moved to the dead-letter queue",
                         messageId, queue);
+                    activity?.SetStatus(ActivityStatusCode.Error, ex.Message);
                     await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, ct);
                     return;
                 }

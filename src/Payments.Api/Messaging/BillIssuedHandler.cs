@@ -10,6 +10,7 @@ namespace Payments.Api.Messaging;
 public sealed class BillIssuedHandler(
     PaymentsDbContext db,
     FakePaymentProvider provider,
+    PaymentsMetrics metrics,
     ILogger<BillIssuedHandler> logger) : IEventHandler<BillIssued>
 {
     public async Task HandleAsync(BillIssued evt, MessageContext context, CancellationToken ct)
@@ -38,6 +39,7 @@ public sealed class BillIssuedHandler(
         }
         else
         {
+            metrics.PaymentsFailed.Add(1, new KeyValuePair<string, object?>("reason", result.Reason));
             logger.LogWarning("Payment for bill {BillId} failed: {Reason}", evt.BillId, result.Reason);
             db.Outbox.Add(OutboxMessage.From(new PaymentFailed(
                 payment.Id, evt.BillId, evt.CustomerEmail, result.Reason!)));

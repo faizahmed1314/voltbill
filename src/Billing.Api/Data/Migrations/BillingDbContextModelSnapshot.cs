@@ -128,6 +128,8 @@ namespace Billing.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomerId");
+
                     b.HasIndex("Period", "CustomerId")
                         .IsUnique();
 
@@ -204,6 +206,9 @@ namespace Billing.Api.Data.Migrations
 
                     b.Property<DateTimeOffset?>("SentAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TraceParent")
+                        .HasColumnType("text");
 
                     b.Property<string>("Type")
                         .IsRequired()

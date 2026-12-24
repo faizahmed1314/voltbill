@@ -25,6 +25,9 @@ public sealed class BillingDbContext(DbContextOptions<BillingDbContext> options)
 
             // One bill per customer per period, even if the bill run runs twice.
             e.HasIndex(b => new { b.Period, b.CustomerId }).IsUnique();
+
+            // Lecture 12.5: "my bills" was slow. This index fixed it.
+            e.HasIndex(b => b.CustomerId);
         });
 
         modelBuilder.Entity<Account>(e =>

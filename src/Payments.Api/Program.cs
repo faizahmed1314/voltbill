@@ -17,6 +17,7 @@ builder.Services.AddOpenApi();
 builder.AddNpgsqlDbContext<PaymentsDbContext>("paymentsdb");
 
 builder.Services.AddSingleton<FakePaymentProvider>();
+builder.Services.AddSingleton<PaymentsMetrics>();
 
 builder.AddMessaging();
 builder.AddOutboxPublisher<PaymentsDbContext>();

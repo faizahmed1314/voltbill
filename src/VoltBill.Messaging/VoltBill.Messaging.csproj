@@ -9,6 +9,7 @@
   <ItemGroup>
     <PackageReference Include="Aspire.RabbitMQ.Client" Version="17.0.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
+    <PackageReference Include="OpenTelemetry.Api" Version="1.22.0" />
   </ItemGroup>
 
 </Project>

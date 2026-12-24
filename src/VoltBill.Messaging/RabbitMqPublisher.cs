@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using RabbitMQ.Client;
 
@@ -32,6 +33,12 @@ public sealed class RabbitMqPublisher(IConnection connection) : IAsyncDisposable
                 await Topology.DeclareExchangesAsync(_channel, ct);
             }
 
+            using var activity = Telemetry.Source.StartActivity($"{routingKey} publish", ActivityKind.Producer);
+            activity?.SetTag("messaging.system", "rabbitmq");
+            activity?.SetTag("messaging.destination.name", Topology.Exchange);
+            activity?.SetTag("messaging.rabbitmq.destination.routing_key", routingKey);
+            activity?.SetTag("messaging.message.id", messageId);
+
             var props = new BasicProperties
             {
                 Persistent = true,          // survives a broker restart
@@ -39,6 +46,7 @@ public sealed class RabbitMqPublisher(IConnection connection) : IAsyncDisposable
                 Type = type,
                 ContentType = "application/json",
             };
+            Telemetry.Inject(props);
 
             // mandatory: true = fail if no queue is bound for this routing key yet.
             await _channel.BasicPublishAsync(Topology.Exchange, routingKey,
