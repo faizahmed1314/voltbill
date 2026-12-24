@@ -13,16 +13,22 @@ var paymentsDb = postgres.AddDatabase("paymentsdb");
 
 var cache = builder.AddRedis("cache");
 
+var rabbit = builder.AddRabbitMQ("messaging")
+    .WithManagementPlugin();
+
 // Services
 var customers = builder.AddDotnetProject("customers", "../Customers.Api/Customers.Api.csproj")
-    .WithReference(customersDb).WaitFor(customersDb);
+    .WithReference(customersDb).WaitFor(customersDb)
+    .WithReference(rabbit).WaitFor(rabbit);
 
 builder.AddDotnetProject("metering", "../Metering.Api/Metering.Api.csproj")
-    .WithReference(meteringDb).WaitFor(meteringDb);
+    .WithReference(meteringDb).WaitFor(meteringDb)
+    .WithReference(rabbit).WaitFor(rabbit);
 
 builder.AddDotnetProject("billing", "../Billing.Api/Billing.Api.csproj")
     .WithReference(billingDb).WaitFor(billingDb)
     .WithReference(cache).WaitFor(cache)
+    .WithReference(rabbit).WaitFor(rabbit)
     .WithReference(customers);
 
 builder.AddDotnetProject("payments", "../Payments.Api/Payments.Api.csproj")

@@ -16,7 +16,7 @@ Content-Type: application/json
   "meterNumber": "MTR-5001"
 }
 
-### 2. Record a meter reading. It does not reach Billing yet: that is section 7.
+### 2. Record a meter reading
 POST {{metering}}/readings
 Content-Type: application/json
 
@@ -25,17 +25,14 @@ Content-Type: application/json
   "kwh": 320
 }
 
-### 3. Run billing for last month: change the period. The seed data has two draft bills.
-# It says 0 if you already ran it in section 5: a bill is issued only once.
+### 3. Run billing now instead of waiting for month end
 POST {{billing}}/bill-runs
 Content-Type: application/json
 
-{
-  "period": "2026-11"
-}
+{}
 
-### 4. See the seeded bill: 320 kWh comes to 47.00 USD
-GET {{billing}}/bills/latest?meterId=MTR-1042
+### 4. See the bill: 320 kWh comes to 47.00 USD
+GET {{billing}}/bills/latest?meterId=MTR-5001
 
 ### 5. Record a payment by hand (the section 5 assignment). Use the id of the bill.
 POST {{payments}}/payments

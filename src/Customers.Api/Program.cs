@@ -3,6 +3,7 @@ using Customers.Api.Features;
 using Customers.Api.Grpc;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
+using VoltBill.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +17,9 @@ builder.AddNpgsqlDbContext<CustomersDbContext>("customersdb",
     configureDbContextOptions: o => o.UseAsyncSeeding(SeedData.SeedAsync));
 
 builder.Services.AddGrpc();                         // section 6
+
+builder.AddMessaging();                             // section 7
+builder.AddOutboxPublisher<CustomersDbContext>();
 
 var app = builder.Build();
 

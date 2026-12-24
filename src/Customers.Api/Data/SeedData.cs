@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 namespace Customers.Api.Data;
 
@@ -20,6 +22,9 @@ public static class SeedData
         ];
 
         db.Customers.AddRange(customers);
+        foreach (var c in customers)
+            db.Outbox.Add(OutboxMessage.From(new CustomerRegistered(c.Id, c.Name, c.Email, c.MeterNumber)));
+
         await db.SaveChangesAsync(ct);
     }
 }

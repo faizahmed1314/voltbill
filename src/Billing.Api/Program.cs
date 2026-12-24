@@ -1,9 +1,12 @@
 using Billing.Api.Data;
 using Billing.Api.Features;
+using Billing.Api.Messaging;
 using Billing.Api.Tariffs;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using VoltBill.Customers.Grpc;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +32,11 @@ builder.Services
     .AddGrpcClient<CustomerLookup.CustomerLookupClient>(
         o => o.Address = new Uri("https://customers"));
 builder.Services.AddScoped<TariffProvider>();
+
+// RabbitMQ (section 7)
+builder.AddMessaging();
+builder.AddEventConsumer<CustomerRegistered, CustomerRegisteredHandler>("billing.customers");
+builder.AddEventConsumer<ReadingRecorded, ReadingRecordedHandler>("billing.readings");
 
 var app = builder.Build();
 

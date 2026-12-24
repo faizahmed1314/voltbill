@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
 
 namespace Customers.Api.Data;
 
 public sealed class CustomersDbContext(DbContextOptions<CustomersDbContext> options)
-    : DbContext(options)
+    : DbContext(options), IHasOutbox
 {
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -19,5 +21,7 @@ public sealed class CustomersDbContext(DbContextOptions<CustomersDbContext> opti
             e.HasIndex(c => c.Email).IsUnique();
             e.HasIndex(c => c.MeterNumber).IsUnique();
         });
+
+        modelBuilder.AddOutbox();
     }
 }

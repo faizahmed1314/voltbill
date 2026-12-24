@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using Metering.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 namespace Metering.Api.Features;
 
@@ -56,8 +58,11 @@ public static class RecordReading
             RecordedAt = clock.GetUtcNow(),
         };
 
+        var evt = new ReadingRecorded(reading.Id, reading.MeterId, reading.Usage, reading.TakenOn);
+
         db.Readings.Add(reading);
-        await db.SaveChangesAsync(ct);
+        db.Outbox.Add(OutboxMessage.From(evt));
+        await db.SaveChangesAsync(ct); // one transaction
 
         return TypedResults.Created($"/readings/{reading.Id}", ToResponse(reading));
     }

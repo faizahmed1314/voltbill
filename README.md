@@ -1,9 +1,9 @@
 # VoltBill
 
 The reference code for the course "ASP.NET Core Microservices with .NET 10 and Aspire".
-This is the code at the end of **section 6: Synchronous calls with gRPC**.
+This is the code at the end of **section 7: Asynchronous messaging with RabbitMQ**.
 
-So far: Customers, Metering, Billing and Payments with PostgreSQL and Redis.
+So far: Customers, Metering, Billing and Payments with PostgreSQL, Redis and RabbitMQ.
 
 ## Run it
 

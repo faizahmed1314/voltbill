@@ -169,6 +169,20 @@ namespace Billing.Api.Data.Migrations
 
                     b.ToTable("Tariffs", (string)null);
                 });
+
+            modelBuilder.Entity("VoltBill.Messaging.InboxMessage", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("InboxMessages", (string)null);
+                });
 #pragma warning restore 612, 618
         }
     }

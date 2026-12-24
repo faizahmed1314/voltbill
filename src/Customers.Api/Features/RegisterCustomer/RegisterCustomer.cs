@@ -2,6 +2,8 @@ using System.ComponentModel.DataAnnotations;
 using Customers.Api.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
+using VoltBill.Messaging.Contracts;
 
 namespace Customers.Api.Features;
 
@@ -28,6 +30,9 @@ public static class RegisterCustomer
         };
 
         db.Customers.Add(customer);
+        // Section 7: the event is saved in the same transaction as the customer.
+        db.Outbox.Add(OutboxMessage.From(new CustomerRegistered(
+            customer.Id, customer.Name, customer.Email, customer.MeterNumber)));
         await db.SaveChangesAsync(ct);
 
         return TypedResults.Created($"/customers/{customer.Id}", CustomerResponse.From(customer));

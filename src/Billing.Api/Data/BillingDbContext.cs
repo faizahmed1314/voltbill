@@ -1,14 +1,16 @@
 using Billing.Api.Domain;
 using Microsoft.EntityFrameworkCore;
+using VoltBill.Messaging;
 
 namespace Billing.Api.Data;
 
 public sealed class BillingDbContext(DbContextOptions<BillingDbContext> options)
-    : DbContext(options)
+    : DbContext(options), IHasInbox
 {
     public DbSet<Bill> Bills => Set<Bill>();
     public DbSet<Account> Accounts => Set<Account>();
     public DbSet<TariffPlan> Tariffs => Set<TariffPlan>();
+    public DbSet<InboxMessage> Inbox => Set<InboxMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,5 +42,7 @@ public sealed class BillingDbContext(DbContextOptions<BillingDbContext> options)
             e.Property(t => t.Currency).HasMaxLength(3);
             e.ComplexCollection(t => t.Tiers, tiers => tiers.ToJson());
         });
+
+        modelBuilder.AddInbox();
     }
 }
